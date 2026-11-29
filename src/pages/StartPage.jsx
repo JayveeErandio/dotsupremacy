@@ -94,17 +94,10 @@ function StartPage() {
 
     // 2. Draw all spawned entities using THEIR OWN wobbleTimer & wobbleAngle
     // 2. Draw all spawned entities with pupils looking toward the player
+    // 2. Draw all spawned entities using their own lookX & lookY
     for (const ent of s.entities) {
       const behavior = entityTypes[ent.type];
       const entIntensity = getWobbleIntensity(ent, dt);
-
-      // Direction vector from entity to player
-      const dx = s.posX - ent.x;
-      const dy = s.posY - ent.y;
-      const dist = Math.hypot(dx, dy);
-
-      const lookX = dist > 0.001 ? dx / dist : 0;
-      const lookY = dist > 0.001 ? dy / dist : 0;
 
       drawBall(
         ctx,
@@ -117,8 +110,8 @@ function StartPage() {
         zoom,
         ent.wobbleAngle,
         entIntensity,
-        lookX,
-        lookY,
+        ent.lookX ?? 0,
+        ent.lookY ?? 0,
       );
     }
 

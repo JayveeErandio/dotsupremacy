@@ -346,14 +346,34 @@ function StartPage() {
       };
     };
 
+    const handleAutoPause = () => {
+      stateRef.current.keys = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+      };
+      setIsPaused(true);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        handleAutoPause();
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
     window.addEventListener("blur", handleBlur);
+    window.addEventListener("blur", handleAutoPause);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("blur", handleAutoPause);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 

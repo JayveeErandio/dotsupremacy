@@ -1,3 +1,16 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo";
+  src: url("./assets/fonts/Archivo-Regular.ttf") format("ttf");
+  font-display: swap;
+}
+
+@theme {
+  /* Option A: Set as the default font for your entire app */
+  --font-sans: "Archivo", sans-serif;
+}
+
 * {
   margin: 0;
 }

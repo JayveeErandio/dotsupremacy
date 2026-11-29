@@ -1,16 +1,18 @@
-import { useContext, useState } from "react";
 import "./App.css";
+import { useContext, useState } from "react";
 import { Global } from "./global";
+import MainMenuPage from "./pages/MainMenuPage";
+import StartPage from "./pages/StartPage";
 
 function App() {
-  const { score } = useContext(Global);
+  const { gameMode } = useContext(Global);
 
-  return (
-    <>
-      <canvas></canvas>
-      <p>ASOOO {score}</p>
-    </>
-  );
+  switch (gameMode) {
+    case "mainMenu":
+      return <MainMenuPage />;
+    case "start":
+      return <StartPage />;
+  }
 }
 
 export default App;

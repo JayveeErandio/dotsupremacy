@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g id="left-pupil">
+        <circle cx="38.5" cy="58.5" r="9" fill="#4BC84B" />
+        <circle cx="38.5" cy="58.5" r="5.5" fill="black" />
+        <circle cx="40.5" cy="55.5" r="2" fill="white" />
+      </g>
+      <g id="right-pupil">
+        <circle cx="63" cy="58.5" r="9" fill="#4BC84B" />
+        <circle cx="63" cy="58.5" r="5.5" fill="black" />
+        <circle cx="65" cy="55.5" r="2" fill="white" />
+      </g>
+    </svg>

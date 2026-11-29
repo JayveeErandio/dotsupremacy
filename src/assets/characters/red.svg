@@ -1,0 +1,52 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- 1. Body -->
+  <g id="body">
+    <ellipse cx="50" cy="50" rx="38" ry="38" fill="#C64747" stroke="black" stroke-width="1.5" />
+    <g fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+      <path d="M 35.5 21 A 32.5 32.5 0 0 1 44.5 18" />
+      <path d="M 48.5 17.5 A 32.5 32.5 0 0 1 49.5 17.5" />
+    </g>
+  </g>
+
+  <!-- 2. Eyes (White Eyeballs + Movable Pupil Groups) -->
+  <g id="eyes">
+    <circle cx="38.5" cy="58.5" r="12" fill="white" />
+    <circle cx="63" cy="58.5" r="12" fill="white" />
+
+    <!-- Left Pupil Group -->
+    <g id="left-pupil" transform="translate(-2.1213, -2.1213)">
+      <circle cx="38.5" cy="58.5" r="9" fill="#C64747" />
+      <circle cx="39" cy="58" r="5.5" fill="black" />
+      <circle cx="41" cy="55.5" r="2" fill="white" />
+    </g>
+
+    <!-- Right Pupil Group -->
+    <g id="right-pupil" transform="translate(-2.1213, -2.1213)">
+      <circle cx="63" cy="58.5" r="9" fill="#C64747" />
+      <circle cx="63.5" cy="58" r="5.5" fill="black" />
+      <circle cx="65.5" cy="55.5" r="2" fill="white" />
+    </g>
+  </g>
+
+  <!-- 3. Eyelid (Animate height from 0 to 26 to blink) -->
+  <g id="eyelids" fill="#C64747">
+    <rect x="25.5" y="45.5" width="26" height="0" />
+    <rect x="50" y="45.5" width="26" height="0" />
+  </g>
+
+  <!-- 4. Border (Eye Outlines Only) -->
+  <g id="eye-borders" fill="none" stroke="black" stroke-width="1.5">
+    <circle cx="38.5" cy="58.5" r="12" />
+    <circle cx="63" cy="58.5" r="12" />
+  </g>
+
+  <!-- 5. The Hider (Same-Colored Red Cap Covering Eyes & Borders Above Eyebrow) -->
+  <g id="brow-mask" fill="#C64747">
+    <path d="M 24 44 L 77.5 44 L 77.5 46 L 51 52.5 L 24 46 Z" />
+  </g>
+
+  <!-- 6. Eyebrow -->
+  <g id="eyebrows" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 25 46 L 51 52.5 L 76.5 46" />
+  </g>
+</svg>

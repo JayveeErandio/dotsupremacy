@@ -1,0 +1,64 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- 1. Main Body Ellipse + Shines (12px margin around for stretch) -->
+  <g id="body">
+    <ellipse cx="50" cy="50" rx="38" ry="38" fill="#4BC84B" stroke="black" stroke-width="1.5" />
+    <g fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+      <path d="M 35.5 21 A 32.5 32.5 0 0 1 44.5 18" />
+      <path d="M 48.5 17.5 A 32.5 32.5 0 0 1 49.5 17.5" />
+    </g>
+  </g>
+
+  <!-- 2. White Eyeballs + Movable Pupil Groups (No Borders) -->
+  <g id="eyes">
+    <!-- Static White Eyeballs (Centers: Left = 38.5, 58.5 | Right = 63, 58.5 | Radius = 12) -->
+    <circle cx="38.5" cy="58.5" r="12" fill="white" />
+    <circle cx="63" cy="58.5" r="12" fill="white" />
+
+    <!--
+      PUPIL MOVEMENT & 360° ORBIT MATH GUIDE:
+      - Each pupil group starts DEAD CENTER inside its eyeball (dx = 0, dy = 0).
+      - Eyeball inner radius = 11 (12 - 1px stroke). Iris radius = 9.
+      - Safe travel radius (R) so iris never touches the black border = 11 - 9 = 2.
+        (Max flush-to-border radius R = 3, where iris touches the inner edge of the stroke).
+      - To orbit 360° by angle θ (in radians):
+          dx = R * cos(θ)
+          dy = R * sin(θ)
+        Apply via: transform="translate(dx, dy)" (e.g., R = 2 -> max offset ±2px).
+      - Note: The original resting look from your image is roughly dx = +2.5, dy = -1.5.
+    -->
+
+    <!-- Left Pupil Group (Iris + Pupil + Shine) -->
+    <g id="left-pupil" transform="translate(-2.1213, -2.1213)">
+      <circle cx="38.5" cy="58.5" r="9" fill="#4BC84B" />
+      <circle cx="39" cy="58" r="5.5" fill="black" />
+      <circle cx="41" cy="55.5" r="2" fill="white" />
+    </g>
+
+    <!-- Right Pupil Group (Iris + Pupil + Shine) -->
+    <g id="right-pupil" transform="translate(-2.1213, -2.1213)">
+      <circle cx="63" cy="58.5" r="9" fill="#4BC84B" />
+      <circle cx="63.5" cy="58" r="5.5" fill="black" />
+      <circle cx="65.5" cy="55.5" r="2" fill="white" />
+    </g>
+  </g>
+
+  <!-- 3. Skin-Colored Eyelids (Animate height from 0 to 26 to blink) -->
+  <g id="eyelids" fill="#4BC84B">
+    <rect x="25.5" y="45.5" width="26" height="0" />
+    <rect x="50" y="45.5" width="26" height="0" />
+  </g>
+
+  <!-- 4. Eye Outlines Only -->
+  <g id="eye-borders" fill="none" stroke="black" stroke-width="1.5">
+    <circle cx="38.5" cy="58.5" r="12" />
+    <circle cx="63" cy="58.5" r="12" />
+  </g>
+
+  <!-- 5. Eyebrows (Tapered Teardrop Shape with Rounded Ends) -->
+  <g id="eyebrows" fill="black">
+    <!-- Left Eyebrow -->
+    <path d="M 26 42 C 28.5 38.5 35 37 39.5 38.5 A 1 1 0 0 1 39 40.5 C 34.5 41 30.5 43 28.5 45.5 A 1.5 1.9 0 0 1 26 42 Z" />
+    <!-- Right Eyebrow -->
+    <path d="M 75.5 42 C 73 38.5 66.5 37 62 38.5 A 1 1 0 0 0 62.5 40.5 C 67 41 71 43 73 45.5 A 1.5 1.9 0 0 0 75.5 42 Z" />
+  </g>
+</svg>

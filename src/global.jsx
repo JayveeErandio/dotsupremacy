@@ -1,13 +1,20 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
+import greenBall, { loadGreenBall } from "./assets/characters/green/loader";
 
 export const Provider = ({ children }) => {
-  const [score, setScore] = useState(22);
+  const [gameMode, setGameMode] = useState("mainMenu");
+
+  useEffect(() => {
+    loadGreenBall().then(() => {
+      console.log("All loaded SVG Green:", greenBall);
+    });
+  }, []);
 
   return (
     <Global.Provider
       value={{
-        score,
-        setScore,
+        gameMode,
+        setGameMode,
       }}
     >
       {children}

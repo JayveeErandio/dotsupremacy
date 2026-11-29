@@ -4,7 +4,7 @@ function ButtonNavigate({ text = "Click", event, style }) {
       onClick={event?.onClick ?? event}
       className={
         style +
-        " transition duration-100 hover:bg-black p-1 cursor-pointer text-white"
+        " transition duration-100 hover:bg-black p-2 cursor-pointer text-white"
       }
     >
       {text}

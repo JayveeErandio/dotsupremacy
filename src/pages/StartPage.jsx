@@ -2,8 +2,12 @@ import { useContext, useState, useEffect, useRef } from "react";
 import { Global } from "../global";
 import ButtonNavigate from "../elements/ButtonNavigate";
 import greenBall from "../assets/characters/green/loader";
+import grayBall from "../assets/characters/gray/loader";
 import angleStretch from "../assets/characters/stretch";
 import maps from "../maps";
+import { updateAndMaintainEntities } from "../behaviors/spawner";
+import entityTypes from "../behaviors";
+import { resolveEating } from "../behaviors/collision";
 
 function StartPage() {
   const [isPaused, setIsPaused] = useState(false);
@@ -16,16 +20,20 @@ function StartPage() {
     posX: 0,
     posY: 0,
     score: 1,
+    visualScore: 1,
+    cameraZoom: 1,
     keys: {
       up: false,
       down: false,
       left: false,
       right: false,
     },
+    wobbleTimer: 0,
+    wobbleAngle: 0,
+    entities: [],
   });
 
   // Functions ===============
-
   function render(dt) {
     if (!ctx) return;
 
@@ -49,15 +57,196 @@ function StartPage() {
 
     s.posX += dirX * currentSpeed * dt;
     s.posY += dirY * currentSpeed * dt;
+    const zoom = (100 / Math.cbrt(s.visualScore)) * s.cameraZoom;
 
-    // 4. Draw map & character
-    maps.grid.draw(ctx, s.posX, s.posY, s.score);
-    angleStretch(ctx, greenBall.body, 0, 0, 400, 400, 0, 1);
-    ctx.drawImage(greenBall.eyeballs, 0, 0, 400, 400);
-    ctx.drawImage(greenBall.pupils, 12, 0, 400, 400);
-    ctx.drawImage(greenBall.eyelid, 0, 0, 400, 400);
-    ctx.drawImage(greenBall.outline, 0, 0, 400, 400);
-    ctx.drawImage(greenBall.eyebrows, 0, 0, 400, 400);
+    // Smooth visual growth
+    s.visualScore += (s.score - s.visualScore) * Math.min(1, 8 * dt);
+
+    updateAndMaintainEntities(
+      s.entities,
+      dt,
+      s,
+      ctx.canvas.width,
+      ctx.canvas.height,
+      zoom,
+      8,
+    );
+
+    const { playerEaten, scoreChanged, eatAngle } = resolveEating(
+      s,
+      s.entities,
+    );
+
+    if (eatAngle !== null) {
+      s.wobbleTimer = 0.45;
+      s.wobbleAngle = eatAngle;
+    }
+
+    if (playerEaten) {
+      s.score = 1;
+      s.visualScore = 1;
+      s.posX = 0;
+      s.posY = 0;
+    }
+
+    // 1. Draw map
+    maps.grid.draw(ctx, s.posX, s.posY, s.visualScore, s.cameraZoom);
+
+    // 2. Draw all spawned entities using THEIR OWN wobbleTimer & wobbleAngle
+    // 2. Draw all spawned entities with pupils looking toward the player
+    for (const ent of s.entities) {
+      const behavior = entityTypes[ent.type];
+      const entIntensity = getWobbleIntensity(ent, dt);
+
+      // Direction vector from entity to player
+      const dx = s.posX - ent.x;
+      const dy = s.posY - ent.y;
+      const dist = Math.hypot(dx, dy);
+
+      const lookX = dist > 0.001 ? dx / dist : 0;
+      const lookY = dist > 0.001 ? dy / dist : 0;
+
+      drawBall(
+        ctx,
+        behavior.assets,
+        ent.x,
+        ent.y,
+        ent.score,
+        s.posX,
+        s.posY,
+        zoom,
+        ent.wobbleAngle,
+        entIntensity,
+        lookX,
+        lookY,
+      );
+    }
+
+    // 3. Draw player using PLAYER'S wobbleTimer & wobbleAngle (and s.visualScore!)
+    const playerIntensity = getWobbleIntensity(s, dt);
+    drawBall(
+      ctx,
+      grayBall,
+      s.posX,
+      s.posY,
+      s.visualScore,
+      s.posX,
+      s.posY,
+      zoom,
+      s.wobbleAngle,
+      playerIntensity,
+    );
+  }
+  function drawBall(
+    ctx,
+    assets,
+    worldX,
+    worldY,
+    ballScore,
+    camX,
+    camY,
+    zoom,
+    angle = 0,
+    intensity = 1,
+    lookX = 0,
+    lookY = 0,
+  ) {
+    // 1. Exact desired diameter of the ball itself in screen pixels
+    const ballDiameter = Math.cbrt(ballScore) * zoom;
+
+    // 2. Compensate for the SVG's inner circle ratio (rx="38" -> diameter 76 out of 100)
+    const svgFillRatio = 76 / 100; // 0.76
+    const renderSize = ballDiameter / svgFillRatio;
+
+    const scaleRatio = renderSize / 400;
+
+    // 3. Center using renderSize so the circle's center still lands at (worldX, worldY)
+    const screenX =
+      (worldX - camX) * zoom + ctx.canvas.width / 2 - renderSize / 2;
+    const screenY =
+      (worldY - camY) * zoom + ctx.canvas.height / 2 - renderSize / 2;
+
+    // 4. Calculate pupil offset based on look direction (12px max travel at 400px scale)
+    const maxPupilOffset = 12 * scaleRatio;
+    const pupilOffsetX = lookX * maxPupilOffset;
+    const pupilOffsetY = lookY * maxPupilOffset;
+
+    // 5. Stretch all layers together so the outline and face stay locked to the body
+    angleStretch(
+      ctx,
+      assets.body,
+      screenX,
+      screenY,
+      renderSize,
+      renderSize,
+      angle,
+      intensity,
+    );
+    angleStretch(
+      ctx,
+      assets.eyeballs,
+      screenX,
+      screenY,
+      renderSize,
+      renderSize,
+      angle,
+      intensity,
+    );
+    angleStretch(
+      ctx,
+      assets.pupils,
+      screenX + pupilOffsetX,
+      screenY + pupilOffsetY,
+      renderSize,
+      renderSize,
+      angle,
+      intensity,
+    );
+    angleStretch(
+      ctx,
+      assets.eyelid,
+      screenX,
+      screenY,
+      renderSize,
+      renderSize,
+      angle,
+      intensity,
+    );
+    angleStretch(
+      ctx,
+      assets.outline,
+      screenX,
+      screenY,
+      renderSize,
+      renderSize,
+      angle,
+      intensity,
+    );
+    if (assets.eyebrows) {
+      angleStretch(
+        ctx,
+        assets.eyebrows,
+        screenX,
+        screenY,
+        renderSize,
+        renderSize,
+        angle,
+        intensity,
+      );
+    }
+  }
+
+  function getWobbleIntensity(target, dt) {
+    if (!target.wobbleTimer || target.wobbleTimer <= 0) return 1;
+
+    const duration = 0.45;
+    const elapsed = duration - target.wobbleTimer;
+    const wave = Math.sin(elapsed * 28);
+    const decay = Math.exp(-elapsed * 7);
+    const strength = 0.25;
+
+    target.wobbleTimer = Math.max(0, target.wobbleTimer - dt);
+    return 1 + wave * decay * strength;
   }
 
   // Canvas Resize =================

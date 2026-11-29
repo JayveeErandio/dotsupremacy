@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from "react";
 import greenBall, { loadGreenBall } from "./assets/characters/green/loader";
+import grayBall, { loadGrayBall } from "./assets/characters/gray/loader";
 
 export const Provider = ({ children }) => {
   const [gameMode, setGameMode] = useState("mainMenu");
@@ -7,6 +8,9 @@ export const Provider = ({ children }) => {
   useEffect(() => {
     loadGreenBall().then(() => {
       console.log("All loaded SVG Green:", greenBall);
+    });
+    loadGrayBall().then(() => {
+      console.log("All loaded SVG Gray:", grayBall);
     });
   }, []);
 

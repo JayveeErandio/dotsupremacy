@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import "./App.css";
+import { Global } from "./global";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const { score } = useContext(Global);
 
   return (
     <>
-      <p>ASO</p>
-      <p>DOG</p>
+      <canvas></canvas>
+      <p>ASOOO {score}</p>
     </>
   );
 }

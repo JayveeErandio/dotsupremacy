@@ -28,8 +28,18 @@ function StartPage() {
       left: false,
       right: false,
     },
+    sprintTimeLeft: 3.0,
+    maxSprintTime: 3.0,
+    sprintSpeed: 1.8,
+    isExhausted: false,
     wobbleTimer: 0,
     wobbleAngle: 0,
+    // Player eye tracking state
+    lookX: 1,
+    lookY: 0,
+    idleLookX: 1,
+    idleLookY: 0,
+    idleLookTimer: 1.5,
     entities: [],
   });
 
@@ -43,6 +53,7 @@ function StartPage() {
     // 1. Net direction (-1, 0, or 1 on each axis)
     let dirX = (k.right ? 1 : 0) - (k.left ? 1 : 0);
     let dirY = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+    const isMoving = dirX !== 0 || dirY !== 0;
 
     // 2. Normalize diagonal movement so diagonal speed matches straight speed
     if (dirX !== 0 && dirY !== 0) {
@@ -51,9 +62,37 @@ function StartPage() {
       dirY *= invSqrt2;
     }
 
+    const regenRate = 0.6;
+    if (!k.sprint && s.sprintTimeLeft >= s.maxSprintTime * 0.2) {
+      s.isExhausted = false;
+    }
+    const canSprint =
+      k.sprint && isMoving && !s.isExhausted && s.sprintTimeLeft > 0;
+
+    if (canSprint) {
+      // Drain fixed sprint time
+      s.sprintTimeLeft = Math.max(0, s.sprintTimeLeft - dt);
+
+      // Hit empty -> trigger exhaustion lockout!
+      if (s.sprintTimeLeft === 0) {
+        s.isExhausted = true;
+      }
+    } else if (!k.sprint) {
+      // Regenerate ONLY when Shift is NOT being held down
+      s.sprintTimeLeft = Math.min(
+        s.maxSprintTime,
+        s.sprintTimeLeft + regenRate * dt,
+      );
+    }
+
+    // Update HTML Sprint Level UI (0 to 100) only when the whole percentage changes
+    const newPercent = Math.round((s.sprintTimeLeft / s.maxSprintTime) * 100);
+    setSprintLevel((prev) => (prev !== newPercent ? newPercent : prev));
+
     // 3. Move proportionally to character scale & delta time
     const baseSpeed = 3; // Units per second at score = 1
-    const currentSpeed = baseSpeed * Math.cbrt(s.score);
+    const activeMultiplier = canSprint ? s.sprintSpeed : 1;
+    const currentSpeed = baseSpeed * activeMultiplier * Math.cbrt(s.score);
 
     s.posX += dirX * currentSpeed * dt;
     s.posY += dirY * currentSpeed * dt;
@@ -98,6 +137,7 @@ function StartPage() {
     for (const ent of s.entities) {
       const behavior = entityTypes[ent.type];
       const entIntensity = getWobbleIntensity(ent, dt);
+      const entBlink = getBlinkScale(ent, dt);
 
       drawBall(
         ctx,
@@ -112,11 +152,14 @@ function StartPage() {
         entIntensity,
         ent.lookX ?? 0,
         ent.lookY ?? 0,
+        entBlink,
       );
     }
 
     // 3. Draw player using PLAYER'S wobbleTimer & wobbleAngle (and s.visualScore!)
+    updatePlayerLook(s, dirX, dirY, isMoving, dt);
     const playerIntensity = getWobbleIntensity(s, dt);
+    const playerBlink = getBlinkScale(s, dt);
     drawBall(
       ctx,
       grayBall,
@@ -128,8 +171,30 @@ function StartPage() {
       zoom,
       s.wobbleAngle,
       playerIntensity,
+      s.lookX,
+      s.lookY,
+      playerBlink,
     );
+
+    // === TEMP DEBUG: Sprint Energy Bar ===
+    const barWidth = 220;
+    const barHeight = 16;
+    const barX = 24;
+    const barY = 24;
+    const ratio = Math.max(0, Math.min(1, s.sprintTimeLeft / s.maxSprintTime));
+
+    ctx.save();
+    // 1. Filled energy bar (turns red when exhausted, green when ready)
+    ctx.fillStyle = s.isExhausted ? "#ef4444" : "#22c55e";
+    ctx.fillRect(barX, barY, barWidth * ratio, barHeight);
+
+    // 2. Hollow outer border
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, barY, barWidth, barHeight);
+    ctx.restore();
   }
+
   function drawBall(
     ctx,
     assets,
@@ -143,28 +208,22 @@ function StartPage() {
     intensity = 1,
     lookX = 0,
     lookY = 0,
+    blinkScale = 1,
   ) {
-    // 1. Exact desired diameter of the ball itself in screen pixels
     const ballDiameter = Math.cbrt(ballScore) * zoom;
-
-    // 2. Compensate for the SVG's inner circle ratio (rx="38" -> diameter 76 out of 100)
-    const svgFillRatio = 76 / 100; // 0.76
+    const svgFillRatio = 76 / 100;
     const renderSize = ballDiameter / svgFillRatio;
-
     const scaleRatio = renderSize / 400;
 
-    // 3. Center using renderSize so the circle's center still lands at (worldX, worldY)
     const screenX =
       (worldX - camX) * zoom + ctx.canvas.width / 2 - renderSize / 2;
     const screenY =
       (worldY - camY) * zoom + ctx.canvas.height / 2 - renderSize / 2;
 
-    // 4. Calculate pupil offset based on look direction (12px max travel at 400px scale)
     const maxPupilOffset = 12 * scaleRatio;
     const pupilOffsetX = lookX * maxPupilOffset;
     const pupilOffsetY = lookY * maxPupilOffset;
 
-    // 5. Stretch all layers together so the outline and face stay locked to the body
     angleStretch(
       ctx,
       assets.body,
@@ -195,16 +254,24 @@ function StartPage() {
       angle,
       intensity,
     );
+
+    // Anchor at the top rim of the eyes (0.40) and stretch downward across the full eye
+    const eyeLineRatio = 0.43;
+    const eyePivotY = screenY + renderSize * eyeLineRatio;
+    const eyelidHeight = renderSize * blinkScale;
+    const eyelidY = eyePivotY - eyelidHeight * eyeLineRatio;
+
     angleStretch(
       ctx,
       assets.eyelid,
       screenX,
-      screenY,
+      eyelidY,
       renderSize,
-      renderSize,
+      eyelidHeight,
       angle,
       intensity,
     );
+
     angleStretch(
       ctx,
       assets.outline,
@@ -240,6 +307,116 @@ function StartPage() {
 
     target.wobbleTimer = Math.max(0, target.wobbleTimer - dt);
     return 1 + wave * decay * strength;
+  }
+
+  // Returns vertical eyelid stretch (1 = open, up to 3.5 = closed over eyes)
+  function getBlinkScale(target, dt) {
+    if (target.blinkCooldown === undefined) {
+      target.blinkCooldown = 1.5 + Math.random() * 3.5;
+      target.blinkTimer = 0;
+    }
+
+    // 0.22s smooth blink (~13 frames at 60 FPS so your eye clearly sees the lid sweep)
+    if (target.blinkTimer > 0) {
+      const duration = 0.25;
+      const progress = 1 - target.blinkTimer / duration; // 0 -> 1
+      const shutAmount = Math.sin(progress * Math.PI); // Smooth 0 -> 1 -> 0
+
+      target.blinkTimer = Math.max(0, target.blinkTimer - dt);
+      return 1 + shutAmount * 6.0; // Thickens the horizontal lid smoothly over the eyeballs
+    }
+
+    target.blinkCooldown -= dt;
+    if (target.blinkCooldown <= 0) {
+      target.blinkTimer = 0.22;
+      target.blinkCooldown = 2.0 + Math.random() * 4.0;
+    }
+
+    return 1;
+  }
+
+  function updatePlayerLook(s, dirX, dirY, isMoving, dt) {
+    const sizeAdvantage = 1.1;
+    const playerRadius = Math.cbrt(s.score) * 0.5;
+    const visionRange = playerRadius * 9.0; // Detection radius for edible targets
+
+    // 1. Scan for the LARGEST edible entity within visionRange
+    let bestTarget = null;
+    let maxEdibleScore = -1;
+
+    for (const ent of s.entities) {
+      if (s.score > ent.score * sizeAdvantage) {
+        const entRadius = Math.cbrt(ent.score) * 0.5;
+        const dist = Math.hypot(ent.x - s.posX, ent.y - s.posY);
+
+        if (visionRange + entRadius >= dist && ent.score > maxEdibleScore) {
+          maxEdibleScore = ent.score;
+          bestTarget = ent;
+        }
+      }
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+
+    if (bestTarget) {
+      // Condition A: Lock eyes onto the largest nearby edible entity!
+      const dx = bestTarget.x - s.posX;
+      const dy = bestTarget.y - s.posY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 0.001) {
+        targetX = dx / dist;
+        targetY = dy / dist;
+      }
+    } else {
+      // Condition B: No edible nearby -> Mostly follow movement, occasionally glance randomly
+      s.idleLookTimer -= dt;
+
+      if (s.idleLookTimer <= 0) {
+        if (isMoving) {
+          // While moving: 75% chance to look straight ahead, 25% quick random glance
+          if (0.25 >= Math.random()) {
+            const randAngle = Math.random() * Math.PI * 2;
+            s.idleLookX = Math.cos(randAngle);
+            s.idleLookY = Math.sin(randAngle);
+            s.idleLookTimer = 0.4 + Math.random() * 0.4; // Short glance (0.4s - 0.8s)
+          } else {
+            s.idleLookX = 0;
+            s.idleLookY = 0;
+            s.idleLookTimer = 1.8 + Math.random() * 2.2; // Look ahead longer
+          }
+        } else {
+          // Standing still: look in random directions (or back to center)
+          if (0.3 >= Math.random()) {
+            s.idleLookX = 0;
+            s.idleLookY = 0;
+          } else {
+            // Standing still: always look somewhere around the room (never dead-center at the player!)
+            const randAngle = Math.random() * Math.PI * 2;
+            const mag = 0.65 + Math.random() * 0.35; // Always off-center (65% to 100% rim)
+            s.idleLookX = Math.cos(randAngle) * mag;
+            s.idleLookY = Math.sin(randAngle) * mag;
+            s.idleLookTimer = 1.0 + Math.random() * 1.8;
+          }
+
+          s.idleLookTimer = 1.0 + Math.random() * 1.8;
+        }
+      }
+
+      if (isMoving && s.idleLookX === 0 && s.idleLookY === 0) {
+        targetX = dirX;
+        targetY = dirY;
+      } else {
+        targetX = s.idleLookX;
+        targetY = s.idleLookY;
+      }
+    }
+
+    // Smoothly glide pupils toward targetX, targetY (no harsh snapping)
+    const smoothSpeed = Math.min(1, 14 * dt);
+    s.lookX += (targetX - s.lookX) * smoothSpeed;
+    s.lookY += (targetY - s.lookY) * smoothSpeed;
   }
 
   // Canvas Resize =================
@@ -310,6 +487,10 @@ function StartPage() {
         case "ArrowRight":
           k.right = true;
           break;
+        case "ShiftLeft":
+        case "ShiftRight":
+          k.sprint = true;
+          break;
       }
     };
 
@@ -333,6 +514,10 @@ function StartPage() {
         case "ArrowRight":
           k.right = false;
           break;
+        case "ShiftLeft":
+        case "ShiftRight":
+          k.sprint = false;
+          break;
       }
     };
 
@@ -352,6 +537,7 @@ function StartPage() {
         down: false,
         left: false,
         right: false,
+        sprint: false,
       };
       setIsPaused(true);
     };

@@ -11,7 +11,7 @@ const redBehavior = {
     entity.baseSpeed = 1.75;
     entity.lookX = Math.cos(entity.angle);
     entity.lookY = Math.sin(entity.angle);
-    entity.glanceTimer = Math.random() * 2.2; // Staggered so multiple reds don't glance in sync
+    entity.glanceTimer = Math.random() * 2.3;
   },
 
   update(entity, dt, world) {
@@ -26,10 +26,10 @@ const redBehavior = {
     const playerRadius = Math.cbrt(player.score) * 0.5;
     const myRadius = Math.cbrt(entity.score) * 0.5;
 
-    // 1. Larger than player -> Predator chase: pursue and lock eyes on player
+    // 1. Larger than player: Predator chase
     const chaseRange = (playerRadius + myRadius) * 5.0;
 
-    if (entity.score > player.score * sizeAdvantage && dist < chaseRange) {
+    if (entity.score > player.score * sizeAdvantage && chaseRange > dist) {
       if (dist > 0.001) {
         entity.angle = Math.atan2(dy, dx);
         entity.lookX = dx / dist;
@@ -40,51 +40,70 @@ const redBehavior = {
       return;
     }
 
-    // 2. Smaller than player -> Flee from player + nervous back-and-forth eye glance!
+    // 2. Smaller than player: Flee from player + nervous back-and-forth eye glance
     const fleeRange = (playerRadius + myRadius) * 4.5;
 
     if (
       player.score > entity.score * sizeAdvantage &&
-      dist < fleeRange &&
+      fleeRange > dist &&
       dist > 0.001
     ) {
-      // Escape direction (directly away from player)
       const escapeX = -dx / dist;
       const escapeY = -dy / dist;
       entity.angle = Math.atan2(escapeY, escapeX);
 
-      // Move along escape direction
       entity.x += escapeX * (speed * 1.05) * dt;
       entity.y += escapeY * (speed * 1.05) * dt;
 
-      // Nervous glance cycle: 1.7s looking forward -> 0.5s glancing back at player
+      // Nervous glance: 1.7s looking forward, then 0.5s glancing back at player
       const cycleLength = 2.2;
       const forwardDuration = 1.7;
       entity.glanceTimer = (entity.glanceTimer + dt) % cycleLength;
 
       if (forwardDuration >= entity.glanceTimer) {
-        // Longer phase: look where running
         entity.lookX = escapeX;
         entity.lookY = escapeY;
       } else {
-        // Quick glance back at the player
         entity.lookX = dx / dist;
         entity.lookY = dy / dist;
       }
       return;
     }
 
-    // 3. Neutral size OR out of range -> Calm wandering & looking forward
+    // 3. Neutral size (within 1.1x) OR out of range: Calm wandering
     entity.turnTimer -= dt;
-    if (entity.turnTimer <= 0) {
+    if (0 >= entity.turnTimer) {
       entity.angle += (Math.random() - 0.5) * 2;
       entity.turnTimer = 1.5 + Math.random() * 2;
     }
 
-    entity.lookX = Math.cos(entity.angle);
-    entity.lookY = Math.sin(entity.angle);
-    entity.x += entity.lookX * (speed * 0.6) * dt;
-    entity.y += entity.lookY * (speed * 0.6) * dt;
+    const moveX = Math.cos(entity.angle);
+    const moveY = Math.sin(entity.angle);
+    entity.x += moveX * (speed * 0.6) * dt;
+    entity.y += moveY * (speed * 0.6) * dt;
+
+    // If same level (within 1.1x) AND within range: Side-eye stare at player most of the time
+    const isSameLevel =
+      player.score * sizeAdvantage >= entity.score &&
+      entity.score * sizeAdvantage >= player.score;
+    const sideEyeRange = (playerRadius + myRadius) * 5.0;
+
+    if (isSameLevel && sideEyeRange > dist && dist > 0.001) {
+      const cycleLength = 2.3;
+      const stareDuration = 1.8; // Spends ~78% of the time glaring at you
+      entity.glanceTimer = (entity.glanceTimer + dt) % cycleLength;
+
+      if (stareDuration >= entity.glanceTimer) {
+        entity.lookX = dx / dist;
+        entity.lookY = dy / dist;
+      } else {
+        entity.lookX = moveX;
+        entity.lookY = moveY;
+      }
+    } else {
+      entity.lookX = moveX;
+      entity.lookY = moveY;
+    }
   },
 };
 

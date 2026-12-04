@@ -1,0 +1,8 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g id="brow-mask" fill="#C64747">
+    <path d="M 24 44 L 77.5 44 L 77.5 46 L 51 52.5 L 24 46 Z" />
+  </g>
+  <g id="eyebrows" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 25 46 L 51 52.5 L 76.5 46" />
+  </g>
+    </svg>

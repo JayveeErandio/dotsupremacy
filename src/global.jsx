@@ -7,10 +7,10 @@ export const Provider = ({ children }) => {
 
   useEffect(() => {
     loadGreenBall().then(() => {
-      console.log("All loaded SVG Green:", greenBall);
+      //console.log("All loaded SVG Green:", greenBall);
     });
     loadGrayBall().then(() => {
-      console.log("All loaded SVG Gray:", grayBall);
+      //console.log("All loaded SVG Gray:", grayBall);
     });
   }, []);
 

@@ -1,5 +1,7 @@
 // src/pages/StartPage.jsx
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import dangerAudio from "../engine/dangerAudio.js";
+import { playEatSound } from "../engine/soundEffects.js";
 import GameWorld from "../engine/GameWorld.jsx";
 import SprintButton from "../elements/SprintButton";
 import sprintIcon from "../assets/icons/sprintIcon.svg";
@@ -40,6 +42,12 @@ export default function StartPage() {
     entities: [],
   });
 
+  useEffect(() => {
+    return () => {
+      dangerAudio.stop();
+    };
+  }, []);
+
   const resetKeys = useMovementKeys(stateRef);
 
   const handleTick = (ctx, dt) => {
@@ -61,9 +69,11 @@ export default function StartPage() {
     );
 
     const { playerEaten, eatAngle } = resolveEating(s, s.entities);
+
     if (eatAngle !== null) {
       s.wobbleTimer = 0.45;
       s.wobbleAngle = eatAngle;
+      playEatSound(); // Plays only when the player eats!
     }
     if (playerEaten) {
       s.score = 1;
@@ -107,12 +117,17 @@ export default function StartPage() {
       s.lookY,
       getBlinkScale(s, dt),
     );
+
+    dangerAudio.update(s, s.entities, dt);
   };
 
   return (
     <GameWorld
       onTick={handleTick}
-      onPause={resetKeys}
+      onPause={() => {
+        resetKeys();
+        dangerAudio.pause();
+      }}
       onJoystickMove={({ x, y }) => {
         stateRef.current.joyX = x;
         stateRef.current.joyY = y;

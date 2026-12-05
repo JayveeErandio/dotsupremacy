@@ -12,8 +12,8 @@ import { useEffect, useRef, useState } from "react";
  */
 export default function Joystick({
   maxDistance = 42,
-  baseClassName = "w-36 h-36",
-  knobClassName = "w-14 h-14",
+  baseClassName = "w-25 h-25",
+  knobClassName = "w-12 h-12",
   backSvg,
   frontSvg,
   onMove,

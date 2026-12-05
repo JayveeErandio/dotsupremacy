@@ -15,7 +15,7 @@ export default function SprintButton({
   return (
     <div className="fixed bottom-0 left-0 z-30 pointer-events-none select-none">
       {/* 1. Behind Quarter-Circle Backdrop */}
-      <div className="w-25 h-25 rounded-tr-full bg-[#545454]/45 pointer-events-none" />
+      <div className="w-20 h-20 rounded-tr-full bg-[#545454]/45 pointer-events-none" />
 
       {/* 2. Interactive Circular Sprint Button */}
       <button
@@ -32,7 +32,7 @@ export default function SprintButton({
         onPointerLeave={() => onSprintEnd?.()}
         onPointerCancel={() => onSprintEnd?.()}
         onContextMenu={(e) => e.preventDefault()}
-        className="pointer-events-auto touch-none absolute bottom-5 left-5 w-25 h-25 rounded-full flex items-center justify-center transition-transform duration-100 active:scale-95 cursor-pointer"
+        className="pointer-events-auto touch-none absolute bottom-5 left-5 w-20 h-20 rounded-full flex items-center justify-center transition-transform duration-100 active:scale-95 cursor-pointer"
       >
         {/* Radial Progress Ring + Inner Dark Gray Circle */}
         <svg
@@ -72,7 +72,7 @@ export default function SprintButton({
           <img
             src={iconSrc}
             alt="Sprint"
-            className="relative z-10 w-12 h-12 object-contain pointer-events-none"
+            className="relative z-10 w-10 h-10 object-contain pointer-events-none"
           />
         )}
       </button>

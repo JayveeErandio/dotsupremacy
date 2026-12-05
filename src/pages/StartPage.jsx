@@ -56,7 +56,12 @@ export default function StartPage() {
     updatePlayer(s, dt, (pct) =>
       setSprintLevel((prev) => (prev !== pct ? pct : prev)),
     );
-    const zoom = (100 / Math.cbrt(s.visualScore)) * s.cameraZoom;
+    const { width, height } = ctx.canvas;
+    const responsiveBasePx = Math.min(
+      120,
+      Math.max(48, Math.min(width, height) * 0.13),
+    );
+    const zoom = (responsiveBasePx / Math.cbrt(s.visualScore)) * s.cameraZoom;
 
     updateAndMaintainEntities(
       s.entities,

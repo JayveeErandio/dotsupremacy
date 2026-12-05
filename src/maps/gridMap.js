@@ -16,8 +16,11 @@ const gridMap = {
     // 1. Combine player scale + camera zoom preference
     const safeScore = Math.max(1, score);
     const unitScale = Math.cbrt(safeScore);
-    const basePxPerUnit = 100;
-    const zoom = (basePxPerUnit / unitScale) * cameraZoom;
+    const responsiveBasePx = Math.min(
+      120,
+      Math.max(48, Math.min(width, height) * 0.13),
+    );
+    const zoom = (responsiveBasePx / unitScale) * cameraZoom;
 
     // 2. Background fill
     ctx.fillStyle = "#0f172a";

@@ -11,9 +11,9 @@ import { useEffect, useRef, useState } from "react";
  * @param {Function} onMove - Callback receiving normalized { x, y } (-1 to 1)
  */
 export default function Joystick({
-  maxDistance = 42,
-  baseClassName = "w-25 h-25",
-  knobClassName = "w-12 h-12",
+  maxDistance = 40,
+  baseClassName = "w-20 h-20",
+  knobClassName = "w-10 h-10",
   backSvg,
   frontSvg,
   onMove,
@@ -39,7 +39,7 @@ export default function Joystick({
     return () => window.removeEventListener("resize", checkTouch);
   }, []);
 
-  //if (!isTouchDevice) return null;
+  if (!isTouchDevice) return null;
 
   const updateKnob = (clientX, clientY) => {
     const base = baseRef.current;

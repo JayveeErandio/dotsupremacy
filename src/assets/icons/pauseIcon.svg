@@ -1,0 +1,21 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Main dark gray circle with thick light gray border -->
+  <circle
+    cx="50"
+    cy="50"
+    r="41"
+    fill="#545454"
+    stroke="#A6A6A6"
+    stroke-width="6"
+  />
+
+  <!-- Top-left glossy highlight arcs -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round">
+    <path d="M 27.5 31 A 30 30 0 0 1 39 21.5" />
+    <path d="M 45.5 19.5 A 30 30 0 0 1 50.5 19.2" />
+  </g>
+
+  <!-- Two white rounded pause bars -->
+  <rect x="34.5" y="31" width="12.5" height="38" rx="3" fill="#FFFFFF" />
+  <rect x="53" y="31" width="12.5" height="38" rx="3" fill="#FFFFFF" />
+</svg>

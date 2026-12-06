@@ -14,7 +14,16 @@ export function getWobbleIntensity(target, dt) {
   return 1 + wave * decay * strength;
 }
 
-export function getBlinkScale(target, dt) {
+// src/engine/ballRenderer.js
+// src/engine/ballRenderer.js
+export function getBlinkScale(target, dt, lookY = 0) {
+  // Adjust sleepy eyelid height dynamically based on vertical gaze (lookY: -1 up, +1 down)
+  const base = target.baseBlink ?? 1;
+  const gazeAdjustment = target.baseBlink ? lookY * 1.2 : 0;
+  const restScale = Math.max(1, base + gazeAdjustment);
+
+  const closedScale = 7.0;
+
   if (target.blinkCooldown === undefined) {
     target.blinkCooldown = 1.5 + Math.random() * 3.5;
     target.blinkTimer = 0;
@@ -26,7 +35,7 @@ export function getBlinkScale(target, dt) {
     const shutAmount = Math.sin(progress * Math.PI);
 
     target.blinkTimer = Math.max(0, target.blinkTimer - dt);
-    return 1 + shutAmount * 6.0;
+    return restScale + shutAmount * (closedScale - restScale);
   }
 
   target.blinkCooldown -= dt;
@@ -35,7 +44,7 @@ export function getBlinkScale(target, dt) {
     target.blinkCooldown = 2.0 + Math.random() * 4.0;
   }
 
-  return 1;
+  return restScale;
 }
 
 export function drawBall(

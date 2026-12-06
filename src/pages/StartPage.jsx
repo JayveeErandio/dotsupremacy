@@ -124,7 +124,7 @@ export default function StartPage() {
         getWobbleIntensity(ent, dt),
         ent.lookX ?? 0,
         ent.lookY ?? 0,
-        getBlinkScale(ent, dt),
+        getBlinkScale(ent, dt, ent.lookY ?? 0),
       );
     }
 

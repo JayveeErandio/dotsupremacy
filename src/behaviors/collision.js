@@ -1,4 +1,5 @@
 // src/behaviors/collision.js
+import { calculateEraScoreGain } from "../engine/eraSystem";
 
 export function resolveEating(player, entities) {
   let playerEaten = false;
@@ -19,14 +20,14 @@ export function resolveEating(player, entities) {
     const dy = ent.y - player.posY;
     const dist = Math.hypot(dx, dy);
 
-    // Player eats smaller entity
+    // Player eats smaller entity -> uses Era-based fraction absorption!
     if (player.score > ent.score * sizeAdvantage) {
       const eatThreshold = Math.max(
         playerRadius * 0.25,
         playerRadius - entRadius * 0.35,
       );
       if (eatThreshold >= dist) {
-        player.score += ent.score;
+        player.score += calculateEraScoreGain(player.score, ent.score);
         entities.splice(i, 1);
         scoreChanged = true;
         eatAngle = (Math.atan2(dy, dx) * 180) / Math.PI;

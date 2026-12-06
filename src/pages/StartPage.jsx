@@ -17,6 +17,7 @@ import {
   getBlinkScale,
 } from "../engine/ballRenderer";
 import { useMovementKeys } from "../engine/useMovementKeys"; // Same keydown/keyup hook without Space/pause
+import { ERAS, getEraIndex } from "../engine/eraSystem.js";
 
 export default function StartPage() {
   const [sprintLevel, setSprintLevel] = useState(100);
@@ -40,6 +41,10 @@ export default function StartPage() {
     idleLookY: 0,
     idleLookTimer: 1.5,
     entities: [],
+    eraIndex: 0,
+    eraName: "Unit Era",
+    eraPromoted: false, // Flips to true on the exact frame a new era is reached
+    // ... rest of your existing fields
   });
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export default function StartPage() {
 
   const handleTick = (ctx, dt) => {
     const s = stateRef.current;
+    s.eraPromoted = false; // Reset single-frame trigger flag
 
     updatePlayer(s, dt, (pct) =>
       setSprintLevel((prev) => (prev !== pct ? pct : prev)),
@@ -73,16 +79,31 @@ export default function StartPage() {
       8,
     );
 
-    const { playerEaten, eatAngle } = resolveEating(s, s.entities);
+    const { playerEaten, scoreChanged, eatAngle } = resolveEating(
+      s,
+      s.entities,
+    );
 
     if (eatAngle !== null) {
       s.wobbleTimer = 0.45;
       s.wobbleAngle = eatAngle;
       playEatSound(); // Plays only when the player eats!
     }
+    if (scoreChanged) {
+      const newEraIndex = getEraIndex(s.score);
+      if (newEraIndex > s.eraIndex) {
+        s.eraIndex = newEraIndex;
+        s.eraName = ERAS[newEraIndex].name;
+        s.eraPromoted = true;
+      }
+    }
+
     if (playerEaten) {
       s.score = 1;
       s.visualScore = 1;
+      s.eraIndex = 0;
+      s.eraName = ERAS[0].name;
+      s.eraPromoted = false;
       s.posX = 0;
       s.posY = 0;
     }

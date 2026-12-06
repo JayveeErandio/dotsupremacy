@@ -18,9 +18,20 @@ import {
 } from "../engine/ballRenderer";
 import { useMovementKeys } from "../engine/useMovementKeys"; // Same keydown/keyup hook without Space/pause
 import { ERAS, getEraIndex } from "../engine/eraSystem.js";
+import Leaderboard from "../elements/Leaderboard.jsx";
+
+const MOCK_PLAYERS = [
+  { id: "p1", username: "CraigRandi", score: 20700000 },
+  { id: "p2", username: "CraigRandi", score: 20700 },
+  { id: "p3", username: "DotHunter", score: 450 },
+  { id: "p4", username: "TinyBlob", score: 15 },
+];
 
 export default function StartPage() {
   const [sprintLevel, setSprintLevel] = useState(100);
+  const [hudScore, setHudScore] = useState(1);
+  // Optional account username (null = displays "You", string = displays "JeviRandio (You)")
+  const accountUsername = null;
 
   const stateRef = useRef({
     posX: 0,
@@ -90,6 +101,7 @@ export default function StartPage() {
       playEatSound(); // Plays only when the player eats!
     }
     if (scoreChanged) {
+      setHudScore(s.score);
       const newEraIndex = getEraIndex(s.score);
       if (newEraIndex > s.eraIndex) {
         s.eraIndex = newEraIndex;
@@ -106,6 +118,7 @@ export default function StartPage() {
       s.eraPromoted = false;
       s.posX = 0;
       s.posY = 0;
+      setHudScore(1);
     }
 
     maps.grid.draw(ctx, s.posX, s.posY, s.visualScore, s.cameraZoom);
@@ -159,6 +172,11 @@ export default function StartPage() {
         stateRef.current.joyY = y;
       }}
     >
+      <Leaderboard
+        otherPlayers={MOCK_PLAYERS}
+        playerScore={hudScore}
+        accountUsername={accountUsername}
+      />
       <SprintButton
         sprintLevel={sprintLevel}
         isExhausted={stateRef.current.isExhausted}
